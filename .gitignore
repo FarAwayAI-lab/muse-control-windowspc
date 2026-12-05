@@ -1,0 +1,8 @@
+# Runtime state and secrets — never commit any of this
+token.txt
+whitelist.txt
+*.log
+*.log.old
+test-shot.jpg
+.desktop-hand-token
+__pycache__/
