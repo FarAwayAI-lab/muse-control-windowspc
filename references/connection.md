@@ -100,3 +100,29 @@ licence to expose the port to the internet.
 - The hand's launch whitelist and token stay as configured in the
   security reference; the channel being private is not a reason to
   loosen either.
+
+## Fallback: VPS jump host when the direct tailnet path breaks
+
+If the agent's own tailnet node stops reaching the PC (e.g. after the
+agent platform migrates the agent VM to another region, the built-in
+Tailscale client shows Connected but CONNECT to the PC fails with
+"proxy closed during CONNECT"), do not keep retrying the direct path.
+Route through a small VPS you control:
+
+1. Install Tailscale on the VPS (`curl -fsSL https://tailscale.com/install.sh | sh`),
+   run `sudo tailscale up --hostname=<jump-name>` and have the user open
+   the printed login URL once to authorize the VPS into the tailnet.
+2. From the agent: SSH to the VPS with agent forwarding (`ssh -A`),
+   then from the VPS SSH to the PC's tailnet IP. The agent's private key
+   never lands on the VPS; only signing is forwarded. The key must
+   already be authorized on the PC.
+3. Multiplex both hops with ControlMaster/ControlPersist and a
+   persistent ssh-agent socket; a warm jump connection drops from
+   ~4s to under 1s per command.
+4. A second agent can share the same jump: it generates its own keypair,
+   sends only the public key, and you append it to the VPS
+   `~/.ssh/authorized_keys`. Revoke by deleting that line.
+5. Note: a self-hosted DERP relay on the same VPS does not fix this;
+   DERP relays tailnet traffic but the agent node itself must first
+   select it. The jump host works because the VPS is a normal tailnet
+   member with a working path to the PC.
