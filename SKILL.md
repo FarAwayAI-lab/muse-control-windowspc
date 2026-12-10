@@ -1,5 +1,5 @@
 ---
-name: personal-ai-desktop-hand
+name: muse-control-windowspc
 description: Give a personal AI agent a secure "hand" on the user's Windows PC — reach the PC over Tailscale/SSH, then see the desktop and act on it (compressed screenshots, UIA element tree with click-by-name, batched mouse/keyboard/launch actions) through a localhost-only, token-authenticated, whitelist-limited resident service with a visible on-screen indicator.
 ---
 
