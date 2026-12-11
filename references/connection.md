@@ -126,3 +126,13 @@ Route through a small VPS you control:
    DERP relays tailnet traffic but the agent node itself must first
    select it. The jump host works because the VPS is a normal tailnet
    member with a working path to the PC.
+
+6. **Stale ControlMaster mux looks like a dead PC.** If the jump
+   connects then hangs until timeout while the VPS is fine, the PC
+   shows online on the tailnet, its SSH port is open and ping
+   answers — suspect a wedged multiplexed connection on the jump
+   host (the ControlPath socket) before declaring the PC off or the
+   network down. Delete the stale mux socket on the jump host and
+   retry; a fresh `echo ok` round-trip confirms the fix. The same
+   applies to any ControlPersist setup: the warm connection is a
+   cache, and caches go stale.
